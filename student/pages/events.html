@@ -113,6 +113,12 @@
     
     <script src="../js/student.js"></script>
     <script>
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
         let allEvents = [];
         let currentEvent = null;
         let currentDate = new Date();
@@ -174,9 +180,9 @@
                                         ${formatTime(event.event_date)}
                                     </div>
                                     <div class="event-content">
-                                        <h5>${event.title}</h5>
-                                        <p>${event.course_name || 'Institution-wide'}</p>
-                                        ${event.description ? `<small>${truncateText(event.description, 80)}</small>` : ''}
+                                        <h5>${escapeHtml(event.title)}</h5>
+                                        <p>${escapeHtml(event.course_name || 'Institution-wide')}</p>
+                                        ${event.description ? `<small>${escapeHtml(truncateText(event.description, 80))}</small>` : ''}
                                     </div>
                                     <div class="event-type">
                                         <span class="type-badge ${event.event_type}">
@@ -359,17 +365,17 @@
                         ${currentEvent.course_name ? `
                         <div class="meta-item">
                             <label>Course:</label>
-                            <span>${currentEvent.course_name}</span>
+                            <span>${escapeHtml(currentEvent.course_name)}</span>
                         </div>
                         ` : ''}
                         <div class="meta-item">
                             <label>Created by:</label>
-                            <span>${currentEvent.created_by_name}</span>
+                            <span>${escapeHtml(currentEvent.created_by_name)}</span>
                         </div>
                     </div>
                     
                     <div class="event-title">
-                        <h3>${currentEvent.title}</h3>
+                        <h3>${escapeHtml(currentEvent.title)}</h3>
                     </div>
                     
                     ${currentEvent.description ? `
