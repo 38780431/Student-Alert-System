@@ -1,13 +1,17 @@
 import sqlite3 from "sqlite3"
 import bcrypt from "bcrypt"
 import path from "path"
+import fs from "fs"
 import { fileURLToPath } from "url"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-const dbPath = path.join(__dirname, "../database/student_alert_system.db")
+const databaseDirectory = path.join(__dirname, "../database")
+fs.mkdirSync(databaseDirectory, { recursive: true })
+const dbPath = path.join(databaseDirectory, "student_alert_system.db")
 const db = new sqlite3.Database(dbPath)
+db.run("PRAGMA foreign_keys = ON")
 
 // Promisify database operations
 const dbRun = (sql, params = []) => {
@@ -175,50 +179,57 @@ export async function initializeDatabase() {
       )
     `)
 
-    await seedAdminUser()
+    await seedDepartments()
+    await seedInitialAdmin()
 
-    console.log("✅ Database initialized successfully")
+    console.log("Database initialized successfully")
   } catch (error) {
-    console.error("❌ Database initialization failed:", error)
+    console.error("Database initialization failed")
+    throw error
   }
 }
 
-async function seedAdminUser() {
-  try {
-    // Check if admin already exists
-    const existingAdmin = await dbGet("SELECT id FROM users WHERE email = 'admin@school.com'")
-    if (existingAdmin) return
+async function seedDepartments() {
+  const departments = [
+    ["School of SSET", "SSET"],
+    ["School of Law", "LAW"],
+    ["School of Education", "EDU"],
+    ["School of Accounting", "ACC"],
+    ["Admin", "ADM"],
+    ["School of Health Sciences", "HSC"],
+  ]
 
-    // Create default departments
-    const departments = [
-      ["School of SSET", "SSET"],
-      ["School of Law", "LAW"],
-      ["School of Education", "EDU"],
-      ["School of Accounting", "ACC"],
-      ["Admin", "ADM"],
-      ["School of Health Sciences", "HSC"]
-    ]
-
-    for (const [name, code] of departments) {
-      await dbRun("INSERT OR IGNORE INTO departments (name, code) VALUES (?, ?)", [name, code])
-    }
-
-    // Get the admin department ID
-    const adminDept = await dbGet("SELECT id FROM departments WHERE code = 'ADM'")
-
-    // Create admin user
-    const hashedPassword = await bcrypt.hash("Admin@123", 10)
-    await dbRun("INSERT INTO users (email, password, name, role, department_id) VALUES (?, ?, ?, ?, ?)", [
-      "admin@school.com",
-      hashedPassword,
-      "System Administrator",
-      "admin",
-      adminDept.id,
-    ])
-    console.log("🔑 Admin credentials: admin@school.com / Admin@123")
-  } catch (error) {
-    console.error("❌ Admin seeding failed:", error)
+  for (const [name, code] of departments) {
+    await dbRun("INSERT OR IGNORE INTO departments (name, code) VALUES (?, ?)", [name, code])
   }
+}
+
+async function seedInitialAdmin() {
+  const configuredEmail = process.env.INITIAL_ADMIN_EMAIL?.trim().toLowerCase()
+  const configuredPassword = process.env.INITIAL_ADMIN_PASSWORD
+
+  if (Boolean(configuredEmail) !== Boolean(configuredPassword)) {
+    throw new Error("Set both INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD to provision the first administrator.")
+  }
+
+  const existingAdmin = await dbGet("SELECT id FROM users WHERE role = 'admin' LIMIT 1")
+  if (existingAdmin) return
+
+  if (!configuredEmail || !configuredPassword) {
+    throw new Error("No administrator exists. Configure INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD to provision the first administrator.")
+  }
+
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(configuredEmail) || configuredPassword.length < 12) {
+    throw new Error("Initial administrator email is invalid or password is shorter than 12 characters.")
+  }
+
+  const adminDept = await dbGet("SELECT id FROM departments WHERE code = 'ADM'")
+  const hashedPassword = await bcrypt.hash(configuredPassword, 12)
+
+  await dbRun(
+    "INSERT INTO users (email, password, name, role, department_id) VALUES (?, ?, ?, ?, ?)",
+    [configuredEmail, hashedPassword, "System Administrator", "admin", adminDept?.id || null],
+  )
 }
 
 export { db, dbRun, dbGet, dbAll }
