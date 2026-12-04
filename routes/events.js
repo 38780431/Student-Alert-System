@@ -5,6 +5,22 @@ import { sendEventNotification } from "../config/nodemailerConfig.js"
 
 const router = express.Router()
 
+async function lecturerTeachesCourse(lecturerId, courseId) {
+  if (!courseId) return false
+  const assignment = await dbAll(
+    "SELECT 1 FROM lecturers_courses WHERE lecturer_id = ? AND course_id = ?",
+    [lecturerId, courseId],
+  )
+  return assignment.length > 0
+}
+
+async function canManageEvent(user, event) {
+  if (user.role === "admin") return true
+  if (user.role !== "lecturer" || event.created_by !== user.id) return false
+  if (event.event_type === "institution") return false
+  return lecturerTeachesCourse(user.id, event.course_id)
+}
+
 // Create event
 router.post("/", authenticateToken, authorizeRoles("admin", "lecturer"), async (req, res) => {
   try {
@@ -19,9 +35,16 @@ router.post("/", authenticateToken, authorizeRoles("admin", "lecturer"), async (
       return res.status(400).json({ error: "Invalid event type" })
     }
 
-    // If course event, courseId is required
+    // Institution-wide announcements are administrator-only.
+    if (eventType === "institution" && req.user.role !== "admin") {
+      return res.status(403).json({ error: "Only administrators can create institution-wide events" })
+    }
     if (eventType === "course" && !courseId) {
       return res.status(400).json({ error: "Course ID is required for course events" })
+    }
+    if (eventType === "course" && req.user.role === "lecturer" &&
+        !(await lecturerTeachesCourse(createdBy, courseId))) {
+      return res.status(403).json({ error: "You can only create events for courses you teach" })
     }
 
     const result = await dbRun(
@@ -351,7 +374,7 @@ router.delete("/courses/:id", authenticateToken, authorizeRoles("admin"), async 
 })
 
 // Register for event
-router.post("/:id/register", authenticateToken, async (req, res) => {
+router.post("/:id/register", authenticateToken, authorizeRoles("student"), async (req, res) => {
   try {
     const { id } = req.params
     const userId = req.user.id
@@ -421,13 +444,25 @@ router.put("/:id", authenticateToken, authorizeRoles("admin", "lecturer"), async
     if (!event.length) {
       return res.status(404).json({ error: "Event not found" })
     }
+    if (!(await canManageEvent(req.user, event[0]))) {
+      return res.status(403).json({ error: "You are not authorized to modify this event" })
+    }
+    if (!title || !eventDate || !["course", "institution"].includes(eventType)) {
+      return res.status(400).json({ error: "Valid title, event date, and event type are required" })
+    }
+    if (eventType === "course" && !courseId) {
+      return res.status(400).json({ error: "Course ID is required for course events" })
+    }
+    if (req.user.role === "lecturer" &&
+        (eventType !== "course" || !(await lecturerTeachesCourse(userId, courseId)))) {
+      return res.status(403).json({ error: "Lecturers may only manage events for courses they teach" })
+    }
 
-    // Update event
     await dbRun(
       `UPDATE events 
        SET title = ?, description = ?, event_date = ?, event_type = ?, course_id = ?
        WHERE id = ?`,
-      [title, description, eventDate, eventType, courseId || null, id]
+      [title, description || null, eventDate, eventType, courseId || null, id]
     )
 
     // Notify registered users
@@ -461,12 +496,15 @@ router.delete("/:id", authenticateToken, authorizeRoles("admin", "lecturer"), as
 
     // Get event details for notifications
     const event = await dbAll(
-      `SELECT title FROM events WHERE id = ?`,
+      `SELECT * FROM events WHERE id = ?`,
       [id]
     )
 
     if (!event.length) {
       return res.status(404).json({ error: "Event not found" })
+    }
+    if (!(await canManageEvent(req.user, event[0]))) {
+      return res.status(403).json({ error: "You are not authorized to delete this event" })
     }
 
     // Get registered users
