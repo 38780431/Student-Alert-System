@@ -14,6 +14,12 @@ async function lecturerTeachesCourse(lecturerId, courseId) {
   return assignment.length > 0
 }
 
+async function canViewEventRegistrations(user, event) {
+  if (user.role === "admin") return true
+  if (user.role !== "lecturer" || event.event_type !== "course") return false
+  return lecturerTeachesCourse(user.id, event.course_id)
+}
+
 async function canManageEvent(user, event) {
   if (user.role === "admin") return true
   if (user.role !== "lecturer" || event.created_by !== user.id) return false
@@ -539,6 +545,13 @@ router.delete("/:id", authenticateToken, authorizeRoles("admin", "lecturer"), as
 router.get("/:id/registrations", authenticateToken, authorizeRoles("admin", "lecturer"), async (req, res) => {
   try {
     const { id } = req.params
+    const event = await dbAll("SELECT * FROM events WHERE id = ?", [id])
+    if (!event.length) {
+      return res.status(404).json({ error: "Event not found" })
+    }
+    if (!(await canViewEventRegistrations(req.user, event[0]))) {
+      return res.status(403).json({ error: "You are not authorized to view these registrations" })
+    }
 
     const registrations = await dbAll(
       `SELECT er.*, u.name as user_name, u.email
