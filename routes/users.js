@@ -44,7 +44,7 @@ router.post("/", authenticateToken, authorizeRoles("admin"), async (req, res) =>
     }
 
     const normalizedEmail = email.trim().toLowerCase()
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       return res.status(400).json({ error: "A valid email address is required" })
     }
 
@@ -120,7 +120,7 @@ router.put("/:id", authenticateToken, authorizeRoles("admin"), async (req, res) 
       return res.status(400).json({ error: "Valid email, name, and role are required" })
     }
     const normalizedEmail = email.trim().toLowerCase()
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       return res.status(400).json({ error: "A valid email address is required" })
     }
 
