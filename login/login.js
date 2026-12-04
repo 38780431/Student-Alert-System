@@ -66,14 +66,30 @@ function fillCredentials(email, password) {
 }
 
 // Check if already logged in
-window.addEventListener("load", () => {
+window.addEventListener("load", async () => {
   const token = localStorage.getItem("token")
-  const user = localStorage.getItem("user")
+  const storedUser = localStorage.getItem("user")
+  if (!token || !storedUser) return
 
-  if (token && user) {
-    const userData = JSON.parse(user)
-    // Redirect to appropriate dashboard
-    switch (userData.role) {
+  try {
+    // Validate the token and refresh role information before redirecting.
+    const parsedUser = JSON.parse(storedUser)
+    if (!parsedUser || !["admin", "lecturer", "student"].includes(parsedUser.role)) {
+      throw new Error("Invalid stored session")
+    }
+
+    const response = await fetch(`${API_BASE}/auth/validate`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    if (!response.ok) throw new Error("Session expired")
+
+    const data = await response.json()
+    if (!data.success || !data.user || !["admin", "lecturer", "student"].includes(data.user.role)) {
+      throw new Error("Invalid stored session")
+    }
+
+    localStorage.setItem("user", JSON.stringify(data.user))
+    switch (data.user.role) {
       case "admin":
         window.location.href = "/admin/pages/dashboard.html"
         break
@@ -83,6 +99,14 @@ window.addEventListener("load", () => {
       case "student":
         window.location.href = "/student/pages/dashboard.html"
         break
+    }
+  } catch {
+    localStorage.removeItem("token")
+    localStorage.removeItem("user")
+    const errorMessage = document.getElementById("errorMessage")
+    if (errorMessage) {
+      errorMessage.textContent = "Your session has expired. Please sign in again."
+      errorMessage.style.display = "block"
     }
   }
 })
