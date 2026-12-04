@@ -152,6 +152,12 @@
 
     <script src="../js/student.js"></script>
     <script>
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
         document.addEventListener('DOMContentLoaded', async () => {
             await loadDashboardData();
         });
@@ -228,8 +234,8 @@
                 <div class="alert-item ${Math.random() > 0.7 ? 'unread' : ''}">
                     <div class="alert-icon">🚨</div>
                     <div class="alert-content">
-                        <h4>${alert.subject}</h4>
-                        <p>From: ${alert.sender_name}</p>
+                        <h4>${escapeHtml(alert.subject)}</h4>
+                        <p>From: ${escapeHtml(alert.sender_name)}</p>
                         <small>${formatDateTime(alert.sent_at)}</small>
                     </div>
                     <div class="alert-status">
@@ -253,11 +259,11 @@
                         <span class="time">${new Date(event.event_date).toLocaleTimeString()}</span>
                     </div>
                     <div class="event-info">
-                        <h4>${event.title}</h4>
-                        <p>${event.description || 'No description available'}</p>
+                        <h4>${escapeHtml(event.title)}</h4>
+                        <p>${escapeHtml(event.description || 'No description available')}</p>
                         <div class="event-meta">
                             <span class="event-type">${event.event_type}</span>
-                            ${event.course_name ? `<span class="course-name">${event.course_name}</span>` : ''}
+                            ${event.course_name ? `<span class="course-name">${escapeHtml(event.course_name)}</span>` : ''}
                         </div>
                     </div>
                 </div>
@@ -302,7 +308,7 @@
                                 <div class="day-events">
                                     ${dayEvents.map(event => `
                                         <div class="mini-event">
-                                            <span class="event-title">${event.title}</span>
+                                            <span class="event-title">${escapeHtml(event.title)}</span>
                                         </div>
                                     `).join('') || '<div class="no-events">No events</div>'}
                                 </div>
@@ -340,10 +346,10 @@
                 const details = document.getElementById('eventDetails');
                 details.innerHTML = `
                     <div class="event-header">
-                        <h3>${event.title}</h3>
+                        <h3>${escapeHtml(event.title)}</h3>
                         <div class="event-meta">
                             <span class="event-type">${event.event_type}</span>
-                            ${event.course_name ? `<span class="course-name">${event.course_name}</span>` : ''}
+                            ${event.course_name ? `<span class="course-name">${escapeHtml(event.course_name)}</span>` : ''}
                         </div>
                     </div>
                     <div class="event-date-time">
@@ -352,7 +358,7 @@
                     </div>
                     <div class="event-description">
                         <h4>Description</h4>
-                        <p>${event.description || 'No description available'}</p>
+                        <p>${escapeHtml(event.description || 'No description available')}</p>
                     </div>
                     <div class="event-actions">
                         <button class="btn-primary" onclick="registerForEvent('${event.id}')">Register for Event</button>
@@ -397,7 +403,7 @@
                     <div class="notification-item ${notification.read_at ? 'read' : 'unread'}" 
                          onclick="markNotificationRead('${notification.id}')">
                         <div class="notification-content">
-                            <p>${notification.message}</p>
+                            <p>${escapeHtml(notification.message)}</p>
                             <span class="notification-time">${new Date(notification.sent_at).toLocaleString()}</span>
                         </div>
                         ${!notification.read_at ? '<span class="unread-indicator"></span>' : ''}
