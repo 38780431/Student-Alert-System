@@ -8,7 +8,7 @@ const router = express.Router()
 // Send alert (lecturers and admins only)
 router.post("/send", authenticateToken, authorizeRoles("lecturer", "admin"), async (req, res) => {
   try {
-    const { subject, message, recipientType, courseId } = req.body
+    const { subject, message, recipientType, courseId } = req.body || {}
     const senderId = req.user.id
 
     if (typeof subject !== "string" || !subject.trim() || subject.length > 200 ||
