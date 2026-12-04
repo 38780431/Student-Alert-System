@@ -219,7 +219,7 @@ async function seedInitialAdmin() {
     throw new Error("No administrator exists. Configure INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD to provision the first administrator.")
   }
 
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(configuredEmail) || configuredPassword.length < 12) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(configuredEmail) || configuredPassword.length < 12) {
     throw new Error("Initial administrator email is invalid or password is shorter than 12 characters.")
   }
 
