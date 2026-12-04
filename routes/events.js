@@ -24,7 +24,7 @@ async function canManageEvent(user, event) {
 // Create event
 router.post("/", authenticateToken, authorizeRoles("admin", "lecturer"), async (req, res) => {
   try {
-    const { title, description, eventDate, eventType, courseId } = req.body
+    const { title, description, eventDate, eventType, courseId } = req.body || {}
     const createdBy = req.user.id
 
     if (!title || !eventDate || !eventType) {
@@ -230,7 +230,7 @@ router.get("/courses/:id", authenticateToken, async (req, res) => {
 // Create course
 router.post("/courses", authenticateToken, authorizeRoles("admin"), async (req, res) => {
   try {
-    const { code, name, department_id, lecturer_id, description } = req.body
+    const { code, name, department_id, lecturer_id, description } = req.body || {}
 
     if (!code || !name || !department_id) {
       return res.status(400).json({ error: "Course code, name, and department are required" })
@@ -281,7 +281,7 @@ router.post("/courses", authenticateToken, authorizeRoles("admin"), async (req, 
 router.put("/courses/:id", authenticateToken, authorizeRoles("admin"), async (req, res) => {
   try {
     const { id } = req.params
-    const { code, name, department_id, lecturer_id, description } = req.body
+    const { code, name, department_id, lecturer_id, description } = req.body || {}
 
     if (!code || !name || !department_id) {
       return res.status(400).json({ error: "Course code, name, and department are required" })
@@ -432,7 +432,7 @@ router.post("/:id/register", authenticateToken, authorizeRoles("student"), async
 router.put("/:id", authenticateToken, authorizeRoles("admin", "lecturer"), async (req, res) => {
   try {
     const { id } = req.params
-    const { title, description, eventDate, eventType, courseId } = req.body
+    const { title, description, eventDate, eventType, courseId } = req.body || {}
     const userId = req.user.id
 
     // Check if event exists and user has permission
