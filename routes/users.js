@@ -35,7 +35,7 @@ router.get("/:role", authenticateToken, authorizeRoles("admin"), async (req, res
 // Create new user (admin only)
 router.post("/", authenticateToken, authorizeRoles("admin"), async (req, res) => {
   try {
-    const { email, password, name, role, departmentId, courseId } = req.body
+    const { email, password, name, role, departmentId, courseId } = req.body || {}
 
     if (typeof email !== "string" || typeof password !== "string" ||
         typeof name !== "string" || !email.trim() || !name.trim() ||
@@ -112,7 +112,7 @@ router.post("/", authenticateToken, authorizeRoles("admin"), async (req, res) =>
 router.put("/:id", authenticateToken, authorizeRoles("admin"), async (req, res) => {
   try {
     const { id } = req.params
-    const { email, name, role, departmentId } = req.body
+    const { email, name, role, departmentId } = req.body || {}
 
     if (typeof email !== "string" || typeof name !== "string" ||
         !email.trim() || !name.trim() || email.length > 254 || name.length > 120 ||
