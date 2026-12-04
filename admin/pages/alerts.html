@@ -199,7 +199,7 @@ function escapeHtml(value) {
                 
                 const courseSelect = document.getElementById('courseSelect')
                 courseSelect.innerHTML = '<option value="">Select Course</option>' +
-                    courses.map(course => `<option value="${course.id}">${course.name} (${course.code})</option>`).join('')
+                    courses.map(course => `<option value="${course.id}">${escapeHtml(course.name)} (${escapeHtml(course.code)})</option>`).join('')
             } catch (error) {
                 console.error('Failed to load courses:', error)
             }
@@ -329,7 +329,7 @@ function escapeHtml(value) {
                 recipientText = 'All Students'
             } else if (recipientType === 'course' && courseId) {
                 const course = courses.find(c => c.id == courseId)
-                recipientText = course ? `Students in ${course.name}` : 'Selected Course'
+                recipientText = course ? `Students in ${escapeHtml(course.name)}` : 'Selected Course'
             }
             
             document.getElementById('previewRecipients').textContent = recipientText
