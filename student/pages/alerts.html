@@ -97,6 +97,12 @@
     
     <script src="../js/student.js"></script>
     <script>
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
         let allAlerts = [];
         let currentAlert = null;
         
@@ -147,11 +153,11 @@
                     </div>
                     
                     <div class="alert-content">
-                        <h4>${alert.subject}</h4>
-                        <p class="alert-preview">${truncateText(alert.message, 100)}</p>
+                        <h4>${escapeHtml(alert.subject)}</h4>
+                        <p class="alert-preview">${escapeHtml(truncateText(alert.message, 100))}</p>
                         <div class="alert-sender">
-                            <span>From: ${alert.sender_name}</span>
-                            ${alert.course_name ? `<span>Course: ${alert.course_name}</span>` : ''}
+                            <span>From: ${escapeHtml(alert.sender_name)}</span>
+                            ${alert.course_name ? `<span>Course: ${escapeHtml(alert.course_name)}</span>` : ''}
                         </div>
                     </div>
                     
@@ -214,7 +220,7 @@
                     <div class="alert-meta-full">
                         <div class="meta-item">
                             <label>From:</label>
-                            <span>${currentAlert.sender_name}</span>
+                            <span>${escapeHtml(currentAlert.sender_name)}</span>
                         </div>
                         <div class="meta-item">
                             <label>Type:</label>
@@ -223,7 +229,7 @@
                         ${currentAlert.course_name ? `
                         <div class="meta-item">
                             <label>Course:</label>
-                            <span>${currentAlert.course_name}</span>
+                            <span>${escapeHtml(currentAlert.course_name)}</span>
                         </div>
                         ` : ''}
                         <div class="meta-item">
@@ -233,11 +239,11 @@
                     </div>
                     
                     <div class="alert-subject">
-                        <h3>${currentAlert.subject}</h3>
+                        <h3>${escapeHtml(currentAlert.subject)}</h3>
                     </div>
                     
                     <div class="alert-message">
-                        <p>${currentAlert.message.replace(/\n/g, '<br>')}</p>
+                        <p>${escapeHtml(currentAlert.message).replace(/\n/g, '<br>')}</p>
                     </div>
                 </div>
             `;
