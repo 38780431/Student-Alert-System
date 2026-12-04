@@ -37,8 +37,15 @@ router.post("/", authenticateToken, authorizeRoles("admin"), async (req, res) =>
   try {
     const { email, password, name, role, departmentId, courseId } = req.body
 
-    if (!email || !password || !name || !role) {
-      return res.status(400).json({ error: "All fields are required" })
+    if (typeof email !== "string" || typeof password !== "string" ||
+        typeof name !== "string" || !email.trim() || !name.trim() ||
+        password.length < 12 || password.length > 1024 || email.length > 254 || name.length > 120) {
+      return res.status(400).json({ error: "Valid email, name, role, and a password of at least 12 characters are required" })
+    }
+
+    const normalizedEmail = email.trim().toLowerCase()
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({ error: "A valid email address is required" })
     }
 
     if (!["admin", "lecturer", "student"].includes(role)) {
@@ -51,7 +58,7 @@ router.post("/", authenticateToken, authorizeRoles("admin"), async (req, res) =>
     }
 
     // Check if user already exists
-    const existingUser = await dbGet("SELECT id FROM users WHERE email = ?", [email])
+    const existingUser = await dbGet("SELECT id FROM users WHERE email = ?", [normalizedEmail])
     if (existingUser) {
       return res.status(409).json({ error: "User with this email already exists" })
     }
@@ -66,7 +73,7 @@ router.post("/", authenticateToken, authorizeRoles("admin"), async (req, res) =>
       // Create user
       const result = await dbRun(
         "INSERT INTO users (email, password, name, role, department_id) VALUES (?, ?, ?, ?, ?)",
-        [email, hashedPassword, name, role, departmentId || null],
+        [normalizedEmail, hashedPassword, name.trim(), role, departmentId || null],
       )
 
       // If student, assign course
@@ -107,8 +114,14 @@ router.put("/:id", authenticateToken, authorizeRoles("admin"), async (req, res) 
     const { id } = req.params
     const { email, name, role, departmentId } = req.body
 
-    if (!email || !name || !role) {
-      return res.status(400).json({ error: "Email, name, and role are required" })
+    if (typeof email !== "string" || typeof name !== "string" ||
+        !email.trim() || !name.trim() || email.length > 254 || name.length > 120 ||
+        !["admin", "lecturer", "student"].includes(role)) {
+      return res.status(400).json({ error: "Valid email, name, and role are required" })
+    }
+    const normalizedEmail = email.trim().toLowerCase()
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({ error: "A valid email address is required" })
     }
 
     // Check if user exists
@@ -119,8 +132,8 @@ router.put("/:id", authenticateToken, authorizeRoles("admin"), async (req, res) 
 
     // Update user
     await dbRun("UPDATE users SET email = ?, name = ?, role = ?, department_id = ? WHERE id = ?", [
-      email,
-      name,
+      normalizedEmail,
+      name.trim(),
       role,
       departmentId || null,
       id,
