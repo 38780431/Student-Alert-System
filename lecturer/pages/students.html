@@ -111,6 +111,12 @@
     
     <script src="../js/lecturer.js"></script>
     <script>
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
         let allStudents = [];
         let allCourses = [];
         let selectedStudents = [];
@@ -145,12 +151,12 @@
             // Populate course filter
             const courseFilter = document.getElementById('courseFilter');
             courseFilter.innerHTML = '<option value="">All Courses</option>' +
-                courses.map(course => `<option value="${course.id}">${course.name} (${course.code})</option>`).join('');
+                courses.map(course => `<option value="${course.id}">${escapeHtml(course.name)} (${escapeHtml(course.code)})</option>`).join('');
             
             // Populate course select in alert modal
             const courseSelect = document.getElementById('courseSelect');
             courseSelect.innerHTML = '<option value="">Select Course</option>' +
-                courses.map(course => `<option value="${course.id}">${course.name} (${course.code})</option>`).join('');
+                courses.map(course => `<option value="${course.id}">${escapeHtml(course.name)} (${escapeHtml(course.code)})</option>`).join('');
         }
         
         async function loadStudents() {
@@ -200,9 +206,9 @@
                     <td>
                         <input type="checkbox" class="student-checkbox" value="${student.id}" onchange="updateSelectedStudents()">
                     </td>
-                    <td>${student.name}</td>
-                    <td>${student.email}</td>
-                    <td>${student.courseCode} - ${student.courseName}</td>
+                    <td>${escapeHtml(student.name)}</td>
+                    <td>${escapeHtml(student.email)}</td>
+                    <td>${escapeHtml(student.courseCode)} - ${escapeHtml(student.courseName)}</td>
                     <td>
                         <button class="btn-icon" onclick="sendIndividualAlert(${student.id})" title="Send Alert">📧</button>
                     </td>
