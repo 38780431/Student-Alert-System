@@ -1,29 +1,48 @@
 import nodemailer from "nodemailer"
 
-// Gmail SMTP configuration
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.GMAIL_USER || "user email",
-    pass: process.env.GMAIL_APP_PASSWORD || "app password",
-  },
-})
+function createTransporter() {
+  const user = process.env.GMAIL_USER
+  const pass = process.env.GMAIL_APP_PASSWORD
+  if (!user || !pass) return null
+
+  return nodemailer.createTransport({
+    service: "gmail",
+    auth: { user, pass },
+  })
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character])
+}
 
 export async function sendEmail(to, subject, htmlContent) {
+  const transporter = createTransporter()
+  if (!transporter) {
+    console.error("Email delivery is not configured; set GMAIL_USER and GMAIL_APP_PASSWORD.")
+    return { success: false, error: "Email service is not configured" }
+  }
+
   try {
+    const safeSubject = String(subject ?? "").replace(/[\r\n]+/g, " ").slice(0, 200)
     const mailOptions = {
-      from: process.env.GMAIL_USER || "your-email@gmail.com",
+      from: process.env.GMAIL_USER,
       to: Array.isArray(to) ? to.join(", ") : to,
-      subject,
+      subject: safeSubject,
       html: htmlContent,
     }
 
     const result = await transporter.sendMail(mailOptions)
-    console.log("✅ Email sent successfully:", result.messageId)
+    console.log("Email sent successfully:", result.messageId)
     return { success: true, messageId: result.messageId }
   } catch (error) {
-    console.error("❌ Email sending failed:", error)
-    return { success: false, error: error.message }
+    console.error("Email sending failed:", error.message)
+    return { success: false, error: "Email delivery failed" }
   }
 }
 
@@ -46,9 +65,9 @@ export function generateAlertEmailTemplate(alert, recipientName) {
           <h1>🚨 Academic Alert</h1>
         </div>
         <div class="content">
-          <h2>Hello ${recipientName},</h2>
-          <h3>${alert.subject}</h3>
-          <p>${alert.message}</p>
+          <h2>Hello ${escapeHtml(recipientName)},</h2>
+          <h3>${escapeHtml(alert.subject)}</h3>
+          <p>${escapeHtml(alert.message)}</p>
           <p><strong>Sent:</strong> ${new Date(alert.sent_at).toLocaleString()}</p>
         </div>
         <div class="footer">
@@ -80,13 +99,13 @@ export function generateEventEmailTemplate(event, recipientName) {
           <h1>📅 Upcoming Event</h1>
         </div>
         <div class="content">
-          <h2>Hello ${recipientName},</h2>
+          <h2>Hello ${escapeHtml(recipientName)},</h2>
           <div class="event-details">
-            <h3>${event.title}</h3>
+            <h3>${escapeHtml(event.title)}</h3>
             <p><strong>Date:</strong> ${new Date(event.date).toLocaleDateString()}</p>
             <p><strong>Time:</strong> ${new Date(event.date).toLocaleTimeString()}</p>
-            <p><strong>Location:</strong> ${event.location}</p>
-            <p><strong>Description:</strong> ${event.description}</p>
+            <p><strong>Location:</strong> ${escapeHtml(event.location)}</p>
+            <p><strong>Description:</strong> ${escapeHtml(event.description)}</p>
           </div>
           <p>We look forward to seeing you there!</p>
         </div>
@@ -101,7 +120,7 @@ export function generateEventEmailTemplate(event, recipientName) {
 
 export async function sendEventNotification(to, event, recipientName) {
   try {
-    const subject = `Event Reminder: ${event.title}`
+    const subject = `Event Reminder: ${escapeHtml(event.title)}`
     const htmlContent = generateEventEmailTemplate(event, recipientName)
     
     return await sendEmail(to, subject, htmlContent)
