@@ -3,7 +3,8 @@ import jwt from "jsonwebtoken"
 const JWT_SECRET = process.env.JWT_SECRET
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "8h"
 
-if (!JWT_SECRET || Buffer.byteLength(JWT_SECRET, "utf8") < 32) {
+if (!JWT_SECRET || Buffer.byteLength(JWT_SECRET, "utf8") < 32 ||
+    /replace_with|change_me|your_secret/i.test(JWT_SECRET)) {
   throw new Error("JWT_SECRET must be configured with at least 32 bytes of random data before starting the server.")
 }
 
