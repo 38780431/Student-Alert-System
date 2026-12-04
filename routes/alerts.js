@@ -11,8 +11,27 @@ router.post("/send", authenticateToken, authorizeRoles("lecturer", "admin"), asy
     const { subject, message, recipientType, courseId } = req.body
     const senderId = req.user.id
 
-    if (!subject || !message || !recipientType) {
-      return res.status(400).json({ error: "Subject, message, and recipient type are required" })
+    if (typeof subject !== "string" || !subject.trim() || subject.length > 200 ||
+        typeof message !== "string" || !message.trim() || message.length > 10000) {
+      return res.status(400).json({ error: "Subject (max 200 characters) and message (max 10000 characters) are required" })
+    }
+    if (!["all", "course"].includes(recipientType)) {
+      return res.status(400).json({ error: "Recipient type must be all or course" })
+    }
+    if (recipientType === "all" && req.user.role !== "admin") {
+      return res.status(403).json({ error: "Only administrators can send institution-wide alerts" })
+    }
+    if (recipientType === "course" && !courseId) {
+      return res.status(400).json({ error: "Course is required for course alerts" })
+    }
+    if (recipientType === "course" && req.user.role === "lecturer") {
+      const assignment = await dbGet(
+        "SELECT 1 FROM lecturers_courses WHERE lecturer_id = ? AND course_id = ?",
+        [senderId, courseId],
+      )
+      if (!assignment) {
+        return res.status(403).json({ error: "You can only send alerts to courses you teach" })
+      }
     }
 
     // Save alert to database
