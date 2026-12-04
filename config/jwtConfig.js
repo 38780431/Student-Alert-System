@@ -1,5 +1,4 @@
 import jwt from "jsonwebtoken"
-import { dbGet } from "../db/db.js"
 
 const JWT_SECRET = process.env.JWT_SECRET
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "8h"
@@ -43,6 +42,7 @@ export async function authenticateToken(req, res, next) {
   try {
     const decoded = verifyToken(token)
     // Load the current account so deleted or demoted users cannot keep old privileges.
+    const { dbGet } = await import("../db/db.js")
     const user = await dbGet(
       "SELECT id, email, name, role FROM users WHERE id = ?",
       [decoded.id],
