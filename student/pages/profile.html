@@ -266,6 +266,12 @@
     
     <script src="../js/student.js"></script>
     <script>
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
         let currentTab = 'personal';
         let isEditing = false;
         let originalData = {};
@@ -308,10 +314,10 @@
                 
                 coursesList.innerHTML = response.courses.map(course => `
                     <div class="course-item">
-                        <div class="course-code">${course.code}</div>
+                        <div class="course-code">${escapeHtml(course.code)}</div>
                         <div class="course-details">
-                            <h5>${course.name}</h5>
-                            <p>${course.department_name} • ${course.lecturer_name || 'No lecturer assigned'}</p>
+                            <h5>${escapeHtml(course.name)}</h5>
+                            <p>${escapeHtml(course.department_name)} • ${escapeHtml(course.lecturer_name || 'No lecturer assigned')}</p>
                         </div>
                     </div>
                 `).join('');
