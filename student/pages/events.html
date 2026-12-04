@@ -381,7 +381,7 @@ function escapeHtml(value) {
                     ${currentEvent.description ? `
                     <div class="event-description">
                         <h4>Description:</h4>
-                        <p>${currentEvent.description.replace(/\n/g, '<br>')}</p>
+                        <p>${escapeHtml(currentEvent.description).replace(/\n/g, '<br>')}</p>
                     </div>
                     ` : ''}
                 </div>
