@@ -215,7 +215,7 @@ function escapeHtml(value) {
                 // Populate course select dropdown
                 const courseSelect = document.getElementById('courseSelect');
                 courseSelect.innerHTML = '<option value="">Select Course</option>' +
-                    courses.map(course => `<option value="${course.id}">${course.name} (${course.code})</option>`).join('');
+                    courses.map(course => `<option value="${course.id}">${escapeHtml(course.name)} (${escapeHtml(course.code)})</option>`).join('');
                 
                 // Load alerts
                 await loadAlerts();
@@ -346,7 +346,7 @@ function escapeHtml(value) {
             let recipientText = '';
             if (recipientType === 'course' && courseId) {
                 const course = courses.find(c => c.id == courseId);
-                recipientText = course ? `Students in ${course.name}` : 'Selected Course';
+                recipientText = course ? `Students in ${escapeHtml(course.name)}` : 'Selected Course';
             }
             
             document.getElementById('previewRecipients').textContent = recipientText;
