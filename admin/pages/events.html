@@ -337,7 +337,7 @@ function escapeHtml(value) {
                 
                 select.innerHTML = '<option value="">All Courses</option>' +
                     courses.map(course => 
-                        `<option value="${course.id}">${course.name}</option>`
+                        `<option value="${course.id}">${escapeHtml(course.name)}</option>`
                     ).join('')
             } catch (error) {
                 console.error('Failed to load courses:', error)
@@ -554,8 +554,8 @@ function escapeHtml(value) {
                 list.innerHTML = registrations.map(reg => `
                     <div class="registration-item">
                         <div class="user-info">
-                            <span class="user-name">${reg.user_name}</span>
-                            <span class="user-email">${reg.email}</span>
+                            <span class="user-name">${escapeHtml(reg.user_name)}</span>
+                            <span class="user-email">${escapeHtml(reg.email)}</span>
                         </div>
                         <div class="registration-info">
                             <span class="registration-date">Registered: ${new Date(reg.registered_at).toLocaleString()}</span>
