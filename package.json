@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js",
+    "dev": "node --env-file=.env --watch server.js",
     "test": "node --test",
     "reset-admin": "node --env-file=.env scripts/reset-admin-password.js"
   },
@@ -27,5 +27,8 @@
     "nodejs"
   ],
   "author": "Your Name",
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.6.0"
+  }
 }
