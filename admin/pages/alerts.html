@@ -178,6 +178,12 @@
     
     <script src="../js/admin.js"></script>
     <script>
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
         let currentAlerts = []
         let courses = []
         
@@ -226,7 +232,7 @@
                 <tr>
                     <td>
                         <div class="alert-subject">
-                            <strong>${alert.subject}</strong>
+                            <strong>${escapeHtml(alert.subject)}</strong>
                         </div>
                     </td>
                     <td>
@@ -234,10 +240,10 @@
                             ${alert.recipient_type === 'all' ? 'Institution' : 'Course'}
                         </span>
                     </td>
-                    <td>${alert.course_name || 'All Courses'}</td>
+                    <td>${escapeHtml(alert.course_name || 'All Courses')}</td>
                     <td>${alert.recipient_count || 0}</td>
                     <td>${new Date(alert.sent_at).toLocaleString()}</td>
-                    <td>${alert.sender_name || 'You'}</td>
+                    <td>${escapeHtml(alert.sender_name || 'You')}</td>
                     <td>
                         <button class="btn-icon" onclick="viewAlertDetails(${alert.id})" title="View Details">👁️</button>
                         <button class="btn-icon btn-danger" onclick="deleteAlert(${alert.id})" title="Delete Alert">🗑️</button>
@@ -338,12 +344,12 @@
             detailsContent.innerHTML = `
                 <div class="detail-group">
                     <label>Subject:</label>
-                    <p>${alert.subject}</p>
+                    <p>${escapeHtml(alert.subject)}</p>
                 </div>
                 
                 <div class="detail-group">
                     <label>Message:</label>
-                    <p>${alert.message}</p>
+                    <p>${escapeHtml(alert.message)}</p>
                 </div>
                 
                 <div class="detail-group">
@@ -354,7 +360,7 @@
                 ${alert.course_name ? `
                 <div class="detail-group">
                     <label>Course:</label>
-                    <p>${alert.course_name}</p>
+                    <p>${escapeHtml(alert.course_name)}</p>
                 </div>
                 ` : ''}
                 
@@ -365,7 +371,7 @@
                 
                 <div class="detail-group">
                     <label>Sent By:</label>
-                    <p>${alert.sender_name || 'You'}</p>
+                    <p>${escapeHtml(alert.sender_name || 'You')}</p>
                 </div>
                 
                 <div class="detail-group">
