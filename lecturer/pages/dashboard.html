@@ -178,6 +178,12 @@
     
     <script src="../js/lecturer.js"></script>
     <script>
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
         document.addEventListener('DOMContentLoaded', async () => {
             await loadDashboardData();
         });
@@ -237,10 +243,10 @@
             
             coursesList.innerHTML = courses.map(course => `
                 <div class="course-item">
-                    <div class="course-code">${course.code}</div>
+                    <div class="course-code">${escapeHtml(course.code)}</div>
                     <div class="course-details">
-                        <h4>${course.name}</h4>
-                        <p>${course.department_name}</p>
+                        <h4>${escapeHtml(course.name)}</h4>
+                        <p>${escapeHtml(course.department_name)}</p>
                     </div>
                 </div>
             `).join('');
@@ -258,8 +264,8 @@
                 <div class="event-item">
                     <div class="event-date">${formatDate(event.event_date)}</div>
                     <div class="event-details">
-                        <h4>${event.title}</h4>
-                        <p>${event.course_name || 'Institution-wide'}</p>
+                        <h4>${escapeHtml(event.title)}</h4>
+                        <p>${escapeHtml(event.course_name || 'Institution-wide')}</p>
                     </div>
                 </div>
             `).join('');
@@ -277,7 +283,7 @@
                 <div class="alert-item">
                     <div class="alert-icon">🚨</div>
                     <div class="alert-details">
-                        <h4>${alert.subject}</h4>
+                        <h4>${escapeHtml(alert.subject)}</h4>
                         <p>Sent to: ${alert.recipient_type === 'all' ? 'All Students' : alert.course_name}</p>
                         <small>${formatDateTime(alert.sent_at)}</small>
                     </div>
@@ -288,7 +294,7 @@
         function populateCourseSelect(courses) {
             const courseSelect = document.getElementById('courseSelect');
             courseSelect.innerHTML = '<option value="">Select Course</option>' +
-                courses.map(course => `<option value="${course.id}">${course.name} (${course.code})</option>`).join('');
+                courses.map(course => `<option value="${course.id}">${escapeHtml(course.name)} (${escapeHtml(course.code)})</option>`).join('');
         }
         
         function createEvent() {
