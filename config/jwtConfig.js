@@ -1,6 +1,11 @@
 import jwt from "jsonwebtoken"
 
-const JWT_SECRET = process.env.JWT_SECRET || "your-super-secret-jwt-key-change-in-production"
+const JWT_SECRET = process.env.JWT_SECRET
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "8h"
+
+if (!JWT_SECRET || Buffer.byteLength(JWT_SECRET, "utf8") < 32) {
+  throw new Error("JWT_SECRET must be configured with at least 32 bytes of random data before starting the server.")
+}
 
 export function generateToken(user) {
   return jwt.sign(
@@ -11,37 +16,37 @@ export function generateToken(user) {
       name: user.name,
     },
     JWT_SECRET,
-    { expiresIn: "24h" },
+    { expiresIn: JWT_EXPIRES_IN, algorithm: "HS256" },
   )
 }
 
 export function verifyToken(token) {
   try {
-    return jwt.verify(token, JWT_SECRET)
-  } catch (error) {
+    return jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] })
+  } catch {
     throw new Error("Invalid token")
   }
 }
 
-// Middleware to authenticate JWT tokens
+// Middleware to authenticate JWT bearer tokens.
 export function authenticateToken(req, res, next) {
-  const authHeader = req.headers["authorization"]
-  const token = authHeader && authHeader.split(" ")[1]
+  const authHeader = req.headers.authorization
+  const match = typeof authHeader === "string" ? authHeader.match(/^Bearer\s+(.+)$/i) : null
+  const token = match?.[1]
 
   if (!token) {
     return res.status(401).json({ error: "Access token required" })
   }
 
   try {
-    const user = verifyToken(token)
-    req.user = user
+    req.user = verifyToken(token)
     next()
-  } catch (error) {
-    return res.status(403).json({ error: "Invalid or expired token" })
+  } catch {
+    return res.status(401).json({ error: "Invalid or expired token" })
   }
 }
 
-// Middleware to authorize specific roles
+// Middleware to authorize specific roles.
 export function authorizeRoles(...roles) {
   return (req, res, next) => {
     if (!req.user) {
