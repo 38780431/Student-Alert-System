@@ -120,6 +120,12 @@
     
     <script src="../js/admin.js"></script>
     <script>
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
         // Dashboard-specific functionality
         document.addEventListener('DOMContentLoaded', async () => {
             await loadDashboardData()
@@ -165,8 +171,8 @@
                 <div class="event-item">
                     <div class="event-date">${new Date(event.event_date).toLocaleDateString()}</div>
                     <div class="event-details">
-                        <h4>${event.title}</h4>
-                        <p>${event.course_name || 'Institution-wide'}</p>
+                        <h4>${escapeHtml(event.title)}</h4>
+                        <p>${escapeHtml(event.course_name || 'Institution-wide')}</p>
                     </div>
                 </div>
             `).join('')
@@ -185,10 +191,10 @@
                     <div class="activity-icon">${getActivityIcon(log.action)}</div>
                     <div class="activity-details">
                         <div class="activity-header">
-                            <span class="activity-user">${log.user_name}</span>
+                            <span class="activity-user">${escapeHtml(log.user_name)}</span>
                             <span class="activity-time">${new Date(log.timestamp).toLocaleString()}</span>
                         </div>
-                        <p class="activity-action">${log.details}</p>
+                        <p class="activity-action">${escapeHtml(log.details)}</p>
                     </div>
                 </div>
             `).join('')
