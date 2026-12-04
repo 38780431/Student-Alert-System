@@ -14,6 +14,12 @@ export function securityHeaders(req, res, next) {
 export function loginRateLimit(req, res, next) {
   const key = req.ip || req.socket.remoteAddress || "unknown"
   const now = Date.now()
+  // Bound memory use when the application receives requests from many IPs.
+  if (loginAttempts.size > 1000) {
+    for (const [ip, attempt] of loginAttempts) {
+      if (now - attempt.startedAt >= WINDOW_MS) loginAttempts.delete(ip)
+    }
+  }
   const current = loginAttempts.get(key)
 
   if (!current || now - current.startedAt >= WINDOW_MS) {
