@@ -68,7 +68,7 @@ router.post("/", authenticateToken, authorizeRoles("admin"), async (req, res) =>
 
     try {
       // Hash password
-      const hashedPassword = await bcrypt.hash(password, 10)
+      const hashedPassword = await bcrypt.hash(password, 12)
 
       // Create user
       const result = await dbRun(
