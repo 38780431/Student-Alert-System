@@ -1,21 +1,23 @@
 import express from "express"
 import bcrypt from "bcrypt"
 import { dbGet, dbRun } from "../db/db.js"
-import { generateToken } from "../config/jwtConfig.js"
+import { generateToken, verifyToken } from "../config/jwtConfig.js"
+import { loginRateLimit } from "../middleware/security.js"
 
 const router = express.Router()
 
 // Login endpoint
-router.post("/login", async (req, res) => {
+router.post("/login", loginRateLimit, async (req, res) => {
   try {
     const { email, password } = req.body
 
-    if (!email || !password) {
-      return res.status(400).json({ error: "Email and password are required" })
+    if (typeof email !== "string" || typeof password !== "string" ||
+        !email.trim() || !password || email.length > 254 || password.length > 1024) {
+      return res.status(400).json({ error: "A valid email and password are required" })
     }
 
-    // Find user by email
-    const user = await dbGet("SELECT * FROM users WHERE email = ?", [email])
+    const normalizedEmail = email.trim().toLowerCase()
+    const user = await dbGet("SELECT * FROM users WHERE email = ?", [normalizedEmail])
 
     if (!user) {
       return res.status(401).json({ error: "Invalid credentials" })
@@ -53,15 +55,15 @@ router.post("/login", async (req, res) => {
 
 // Token validation endpoint
 router.get("/validate", async (req, res) => {
-  const authHeader = req.headers["authorization"]
-  const token = authHeader && authHeader.split(" ")[1]
+  const authHeader = req.headers.authorization
+  const match = typeof authHeader === "string" ? authHeader.match(/^Bearer\s+(.+)$/i) : null
+  const token = match?.[1]
 
   if (!token) {
     return res.status(401).json({ error: "No token provided" })
   }
 
   try {
-    const { verifyToken } = await import("../config/jwtConfig.js")
     const decoded = verifyToken(token)
 
     // Get fresh user data
