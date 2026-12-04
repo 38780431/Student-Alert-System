@@ -9,7 +9,7 @@ const router = express.Router()
 // Login endpoint
 router.post("/login", loginRateLimit, async (req, res) => {
   try {
-    const { email, password } = req.body
+    const { email, password } = req.body || {}
 
     if (typeof email !== "string" || typeof password !== "string" ||
         !email.trim() || !password || email.length > 254 || password.length > 1024) {
