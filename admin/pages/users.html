@@ -152,6 +152,12 @@
     
     <script src="../js/admin.js"></script>
     <script>
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
         let currentTab = 'students'
         let currentUsers = []
         let editingUserId = null
@@ -280,16 +286,16 @@
                 <tr>
                     <td>
                         <div class="user-info">
-                            <strong>${user.name}</strong>
+                            <strong>${escapeHtml(user.name)}</strong>
                         </div>
                     </td>
-                    <td>${user.email}</td>
-                    <td>${user.department_name || 'Not assigned'}</td>
+                    <td>${escapeHtml(user.email)}</td>
+                    <td>${escapeHtml(user.department_name || 'Not assigned')}</td>
                     <td>${new Date(user.created_at).toLocaleDateString()}</td>
                     <td>
                         <div class="action-buttons">
                             <button class="btn-icon" onclick="editUser(${user.id})" title="Edit">✏️</button>
-                            <button class="btn-icon btn-danger" onclick="deleteUser(${user.id}, '${user.name}')" title="Delete">🗑️</button>
+                            <button class="btn-icon btn-danger" onclick="deleteUser(${user.id}, '${escapeHtml(user.name)}')" title="Delete">🗑️</button>
                         </div>
                     </td>
                 </tr>
@@ -345,9 +351,10 @@
             editingUserId = null
         }
         
-        function deleteUser(userId, userName) {
+        function deleteUser(userId) {
             deletingUserId = userId
-            document.getElementById('deleteUserName').textContent = userName
+            const user = currentUsers.find(item => item.id === userId)
+            document.getElementById('deleteUserName').textContent = user?.name || 'this user'
             document.getElementById('deleteModal').style.display = 'flex'
         }
         
