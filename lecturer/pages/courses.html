@@ -73,6 +73,12 @@
     
     <script src="../js/lecturer.js"></script>
     <script>
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
         let allCourses = [];
         let currentCourse = null;
         let currentTab = 'students';
@@ -109,11 +115,11 @@
             coursesGrid.innerHTML = courses.map(course => `
                 <div class="course-card" onclick="viewCourseDetails(${course.id})">
                     <div class="course-header">
-                        <h3>${course.name}</h3>
-                        <span class="course-code">${course.code}</span>
+                        <h3>${escapeHtml(course.name)}</h3>
+                        <span class="course-code">${escapeHtml(course.code)}</span>
                     </div>
                     <div class="course-body">
-                        <p><strong>Department:</strong> ${course.department_name}</p>
+                        <p><strong>Department:</strong> ${escapeHtml(course.department_name)}</p>
                         <p><strong>Students:</strong> <span class="student-count">Loading...</span></p>
                     </div>
                     <div class="course-footer">
@@ -165,11 +171,11 @@
                 <div class="course-info">
                     <div class="info-group">
                         <label>Course Code:</label>
-                        <p>${currentCourse.code}</p>
+                        <p>${escapeHtml(currentCourse.code)}</p>
                     </div>
                     <div class="info-group">
                         <label>Department:</label>
-                        <p>${currentCourse.department_name}</p>
+                        <p>${escapeHtml(currentCourse.department_name)}</p>
                     </div>
                 </div>
             `;
@@ -248,8 +254,8 @@
                             <tbody>
                                 ${students.map(student => `
                                     <tr>
-                                        <td>${student.name}</td>
-                                        <td>${student.email}</td>
+                                        <td>${escapeHtml(student.name)}</td>
+                                        <td>${escapeHtml(student.email)}</td>
                                         <td>
                                             <button class="btn-icon" onclick="sendIndividualAlert(${student.id})" title="Send Alert">📧</button>
                                         </td>
@@ -297,8 +303,8 @@
                                 <div class="event-item">
                                     <div class="event-date">${formatDate(event.event_date)}</div>
                                     <div class="event-details">
-                                        <h4>${event.title}</h4>
-                                        <p>${event.description || 'No description provided'}</p>
+                                        <h4>${escapeHtml(event.title)}</h4>
+                                        <p>${escapeHtml(event.description || 'No description provided')}</p>
                                     </div>
                                 </div>
                             `).join('')}
@@ -341,7 +347,7 @@
                             <tbody>
                                 ${courseAlerts.map(alert => `
                                     <tr>
-                                        <td>${alert.subject}</td>
+                                        <td>${escapeHtml(alert.subject)}</td>
                                         <td>${alert.recipient_count || 'Unknown'}</td>
                                         <td>${formatDateTime(alert.sent_at)}</td>
                                     </tr>
